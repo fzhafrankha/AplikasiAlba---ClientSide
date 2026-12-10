@@ -331,4 +331,19 @@ void main() {
       expect(find.text('Belum ada ulasan'), findsWidgets);
     });
   });
+
+  testWidgets('pages outside the shells fit a wide screen', (tester) async {
+    const wide = Size(1200, 900);
+    await pumpScreen(tester, const GuideScreen(id: 'g1'),
+        size: wide, handler: (_) => ok(guide(schedules: [schedule(), schedule(id: 's2')])));
+    expect(tester.takeException(), isNull);
+    await pumpScreen(tester, const DestinationScreen(id: 'd1'),
+        size: wide,
+        handler: (r) => r.path.contains('tourist-places')
+            ? ok([
+                {'id': 'p1', 'name': longName},
+              ])
+            : ok({'id': 'd1', 'name': longName}));
+    expect(tester.takeException(), isNull);
+  });
 }
