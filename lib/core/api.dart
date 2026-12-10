@@ -36,6 +36,9 @@ const _messages = {
   'FORBIDDEN': 'Kamu nggak punya akses ke ini.',
   'INVALID_PASSWORD': 'Kata sandinya salah.',
   'INVALID_COUNTRY': 'Negara yang dipilih nggak dikenal.',
+  'UPLOAD_FAILED': 'Unggahan gagal. Coba lagi.',
+  'FILE_TOO_LARGE': 'Filenya terlalu besar.',
+  'UNSUPPORTED_FILE_TYPE': 'Jenis file ini belum didukung.',
 };
 
 String messageFor(ApiException e) {
@@ -69,6 +72,13 @@ ApiException apiExceptionFrom(DioException e) {
   );
 }
 
+/// One page of a list endpoint.
+typedef Paged = ({List<Map<String, dynamic>> items, int page, int perPage, int total});
+
+extension PagedX on Paged {
+  bool get hasMore => page * perPage < total;
+}
+
 /// Unwraps the `{success, data, meta}` envelope.
 class ApiClient {
   ApiClient(this._dio);
@@ -84,11 +94,27 @@ class ApiClient {
 
   Future<Object?> delete(String path) => _send(() => _dio.delete(path));
 
-  Future<Object?> _send(Future<Response<dynamic>> Function() request) async {
+  Future<Paged> getPage(String path, {Map<String, Object?>? query}) async {
+    final body = await _envelope(() => _dio.get(path, queryParameters: query));
+    final meta = body['meta'] is Map ? body['meta'] as Map : const {};
+    int number(String key, int fallback) => (meta[key] as num?)?.toInt() ?? fallback;
+    final items = [for (final item in (body['data'] as List? ?? const [])) item as Map<String, dynamic>];
+    return (
+      items: items,
+      page: number('page', 1),
+      perPage: number('per_page', items.length),
+      total: number('total', items.length),
+    );
+  }
+
+  Future<Object?> _send(Future<Response<dynamic>> Function() request) async =>
+      (await _envelope(request))['data'];
+
+  Future<Map<dynamic, dynamic>> _envelope(Future<Response<dynamic>> Function() request) async {
     try {
       final res = await request();
       final body = res.data;
-      if (body is Map && body['success'] == true) return body['data'];
+      if (body is Map && body['success'] == true) return body;
       throw ApiException('BAD_RESPONSE', status: res.statusCode);
     } on DioException catch (e) {
       throw apiExceptionFrom(e);

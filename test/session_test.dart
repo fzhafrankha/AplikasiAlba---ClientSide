@@ -6,6 +6,7 @@ import 'package:trevora/core/api.dart';
 import 'package:trevora/core/tokens.dart';
 import 'package:trevora/features/auth/auth.dart';
 
+import 'support.dart' show apiFail, fakeApi;
 import 'tokens_test.dart' show MemoryStore, tokens;
 
 User user([UserRole role = UserRole.traveller, bool verified = true]) =>
@@ -48,7 +49,9 @@ class FakeRepo implements AuthRepository {
 (ProviderContainer, FakeRepo, MemoryStore) setUpSession([Tokens? stored]) {
   final repo = FakeRepo();
   final store = MemoryStore(stored);
-  final c = ProviderContainer(overrides: [
+  final c = ProviderContainer(retry: (_, _) => null, overrides: [
+    // Screens behind the shells must never reach a real server in tests.
+    apiClientProvider.overrideWithValue(fakeApi((_) => apiFail('NETWORK'))),
     tokenStoreProvider.overrideWithValue(store),
     authRepositoryProvider.overrideWithValue(repo),
   ]);

@@ -4,25 +4,33 @@ import 'package:go_router/go_router.dart';
 
 import '../core/theme.dart';
 import '../features/auth/auth.dart';
+import '../features/account/routes.dart';
 import '../features/auth/auth_screens.dart';
+import '../features/booking/routes.dart';
+import '../features/chat/routes.dart';
+import '../features/documents/routes.dart';
+import '../features/explore/routes.dart';
+import '../features/guide/routes.dart';
+import '../features/trips/routes.dart';
 import 'splash_screen.dart';
 
-typedef _Tab = ({String path, String label, IconData icon});
+typedef ShellTab = ({String label, IconData icon, GoRoute route});
 
-const List<_Tab> _travellerTabs = [
-  (path: '/t/home', label: 'Beranda', icon: Icons.home_rounded),
-  (path: '/t/explore', label: 'Jelajah', icon: Icons.explore_rounded),
-  (path: '/t/trips', label: 'Trip', icon: Icons.luggage_rounded),
-  (path: '/t/chat', label: 'Chat', icon: Icons.chat_bubble_rounded),
-  (path: '/t/profile', label: 'Profil', icon: Icons.person_rounded),
+/// Each feature owns its routes; this file only places them.
+final List<ShellTab> _travellerTabs = [
+  (label: 'Beranda', icon: Icons.home_rounded, route: travellerHomeRoute),
+  (label: 'Jelajah', icon: Icons.explore_rounded, route: travellerExploreRoute),
+  (label: 'Trip', icon: Icons.luggage_rounded, route: travellerTripsRoute),
+  (label: 'Chat', icon: Icons.chat_bubble_rounded, route: travellerChatRoute),
+  (label: 'Profil', icon: Icons.person_rounded, route: travellerProfileRoute),
 ];
 
-const List<_Tab> _guideTabs = [
-  (path: '/g/home', label: 'Beranda', icon: Icons.home_rounded),
-  (path: '/g/schedules', label: 'Jadwal', icon: Icons.event_rounded),
-  (path: '/g/bookings', label: 'Booking', icon: Icons.confirmation_number_rounded),
-  (path: '/g/chat', label: 'Chat', icon: Icons.chat_bubble_rounded),
-  (path: '/g/profile', label: 'Profil', icon: Icons.person_rounded),
+final List<ShellTab> _guideTabs = [
+  (label: 'Beranda', icon: Icons.home_rounded, route: guideHomeRoute),
+  (label: 'Jadwal', icon: Icons.event_rounded, route: guideSchedulesRoute),
+  (label: 'Booking', icon: Icons.confirmation_number_rounded, route: guideBookingsRoute),
+  (label: 'Chat', icon: Icons.chat_bubble_rounded, route: guideChatRoute),
+  (label: 'Profil', icon: Icons.person_rounded, route: guideProfileRoute),
 ];
 
 /// The one place that decides who may see what.
@@ -44,16 +52,10 @@ String? redirectFor(SessionState session, Uri location) {
   }
 }
 
-StatefulShellRoute _shell(List<_Tab> tabs) => StatefulShellRoute.indexedStack(
+StatefulShellRoute _shell(List<ShellTab> tabs) => StatefulShellRoute.indexedStack(
       builder: (_, _, navigation) => RoleShell(navigation: navigation, tabs: tabs),
       branches: [
-        for (final tab in tabs)
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: tab.path,
-              builder: (_, _) => tab.label == 'Profil' ? const ProfileTab() : ComingSoon(tab: tab.label, icon: tab.icon),
-            ),
-          ]),
+        for (final tab in tabs) StatefulShellBranch(routes: [tab.route]),
       ],
     );
 
@@ -73,6 +75,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/verify-email', builder: (_, _) => const VerifyEmailScreen()),
       _shell(_travellerTabs),
       _shell(_guideTabs),
+      // Full-screen pages, outside the shells.
+      ...guidePages,
+      ...explorePages,
+      ...bookingPages,
+      ...chatPages,
+      ...tripPages,
+      ...accountPages,
+      ...documentPages,
     ],
   );
   ref.onDispose(router.dispose);
@@ -83,7 +93,7 @@ class RoleShell extends StatelessWidget {
   const RoleShell({super.key, required this.navigation, required this.tabs});
 
   final StatefulNavigationShell navigation;
-  final List<({String path, String label, IconData icon})> tabs;
+  final List<ShellTab> tabs;
 
   void _go(int i) => navigation.goBranch(i, initialLocation: i == navigation.currentIndex);
 
@@ -121,58 +131,6 @@ class RoleShell extends StatelessWidget {
           ),
           Expanded(child: body),
         ],
-      ),
-    );
-  }
-}
-
-class ComingSoon extends StatelessWidget {
-  const ComingSoon({super.key, required this.tab, required this.icon});
-
-  final String tab;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: AppSpace.emptyIcon, color: theme.colorScheme.primary),
-          const SizedBox(height: AppSpace.m),
-          Text('Segera hadir', style: theme.textTheme.titleLarge),
-        ],
-      ),
-    );
-  }
-}
-
-class ProfileTab extends ConsumerWidget {
-  const ProfileTab({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final session = ref.watch(sessionProvider);
-    if (session is! SignedIn) return const SizedBox.shrink();
-    final user = session.user;
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: AppSpace.formWidth),
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.all(AppSpace.l),
-          children: [
-            Text(user.name, style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),
-            Text(user.email, textAlign: TextAlign.center),
-            const SizedBox(height: AppSpace.l),
-            if (!user.emailVerified) ...[
-              FilledButton(onPressed: () => context.go('/verify-email'), child: const Text('Verifikasi email')),
-              const SizedBox(height: AppSpace.m),
-            ],
-            OutlinedButton(onPressed: ref.read(sessionProvider.notifier).logout, child: const Text('Keluar')),
-          ],
-        ),
       ),
     );
   }

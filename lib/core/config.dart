@@ -26,6 +26,17 @@ class AppConfig {
   static const passwordMinLength = 8;
   static const passwordMaxLength = 72;
   static const otpLength = 6;
+
+  /// Upload limits, mirrored from the backend presign rules.
+  static const maxPhotoBytes = 5 * 1024 * 1024;
+  static const maxFileBytes = 10 * 1024 * 1024;
+  static const uploadTimeout = Duration(minutes: 2);
+
+  static const socketPing = Duration(seconds: 30);
+  static const socketRetryMin = Duration(seconds: 1);
+  static const socketRetryMax = Duration(seconds: 30);
+
+  static const pageSize = 20;
 }
 
 const appConfig = AppConfig(
