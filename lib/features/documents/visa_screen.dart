@@ -56,6 +56,12 @@ class _VisaState extends ConsumerState<VisaScreen> {
   String _purpose = 'tourism';
   _Query? _query;
 
+  /// A result must never stay on screen under a different selection.
+  void _edit(VoidCallback change) => setState(() {
+        change();
+        _query = null;
+      });
+
   @override
   Widget build(BuildContext context) {
     final me = ref.watch(meProvider).value;
@@ -74,9 +80,9 @@ class _VisaState extends ConsumerState<VisaScreen> {
             Section(
               children: [
                 CountryField(
-                    label: 'Negara tujuan', value: destination, onChanged: (v) => setState(() => _destination = v)),
+                    label: 'Negara tujuan', value: destination, onChanged: (v) => _edit(() => _destination = v)),
                 CountryField(
-                    label: 'Kewarganegaraan', value: nationality, onChanged: (v) => setState(() => _nationality = v)),
+                    label: 'Kewarganegaraan', value: nationality, onChanged: (v) => _edit(() => _nationality = v)),
                 DropdownButtonFormField<String>(
                   initialValue: _purpose,
                   isExpanded: true,
@@ -84,7 +90,7 @@ class _VisaState extends ConsumerState<VisaScreen> {
                   items: [
                     for (final p in _purposes.entries) DropdownMenuItem(value: p.key, child: Text(p.value)),
                   ],
-                  onChanged: (v) => setState(() => _purpose = v ?? _purpose),
+                  onChanged: (v) => _edit(() => _purpose = v ?? _purpose),
                 ),
                 FilledButton(
                   onPressed: destination == null || nationality == null

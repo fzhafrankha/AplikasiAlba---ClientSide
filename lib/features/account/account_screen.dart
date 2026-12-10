@@ -325,7 +325,7 @@ class _PrivacyState extends ConsumerState<_Privacy> {
   Widget build(BuildContext context) => Section(
         title: 'Privasi & keamanan',
         children: [
-          const Text('File ekspor berisi data pribadimu, termasuk nomor paspor lengkap.'),
+          const Text('File ekspor berisi data pribadimu, termasuk data sensitif seperti nomor paspor lengkap.'),
           OutlinedButton(onPressed: _busy ? null : _export, child: const Text('Unduh data pribadi')),
           OutlinedButton(onPressed: _busy ? null : _logoutAll, child: const Text('Keluar dari semua perangkat')),
           TextButton(

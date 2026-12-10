@@ -251,6 +251,8 @@ void main() {
     expect(find.text('Dapat berubah sewaktu-waktu.'), findsOneWidget);
     await press(tester, find.text('Buka sumber resmi'));
     expect(opened, [Uri.parse('https://www.mofa.go.jp/visa')]);
+    await choose(tester, '🇯🇵 Jepang', '🇮🇩 Indonesia');
+    expect(find.text('Perlu visa'), findsNothing);
   });
 
   testWidgets('passport shows only the masked number and clears the input after saving', (tester) async {
