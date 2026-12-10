@@ -44,11 +44,14 @@ String? redirectFor(SessionState session, Uri location) {
     case SignedIn(:final user):
       final area = user.role == UserRole.tourGuide ? '/g/' : '/t/';
       final home = '${area}home';
-      if (path == '/verify-email') return user.emailVerified ? home : null;
+      final from = location.queryParameters['from'];
+      final back = from != null && from.startsWith(area) ? from : home;
+      if (path == '/verify-email') return user.emailVerified ? back : null;
       if (path.startsWith(area)) return null;
       if (path == '/register' && !user.emailVerified) return '/verify-email';
-      final from = location.queryParameters['from'];
-      return path == '/splash' && from != null && from.startsWith(area) ? from : home;
+      if (path != '/splash') return home;
+      if (from == '/verify-email' && !user.emailVerified) return from;
+      return back;
   }
 }
 

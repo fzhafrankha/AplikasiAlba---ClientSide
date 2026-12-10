@@ -63,6 +63,15 @@ void main() {
       final splash = go(const SessionLoading(), '/t/guides?destination_id=7')!;
       expect(go(traveller, splash), '/t/guides?destination_id=7');
     });
+    test('verification returns to where it was asked for', () {
+      expect(go(traveller, '/verify-email?from=%2Ft%2Fbook%2Fs1'), '/t/book/s1');
+      expect(go(traveller, '/verify-email?from=%2Fg%2Fhome'), '/t/home');
+    });
+    test('a reload keeps an unverified user on verification', () {
+      final unverified = SignedIn(user(UserRole.traveller, false));
+      final splash = go(const SessionLoading(), '/verify-email')!;
+      expect(go(unverified, splash), '/verify-email');
+    });
     test('ignores a foreign from', () {
       expect(go(traveller, '/splash?from=https%3A%2F%2Fevil.example'), '/t/home');
     });

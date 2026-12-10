@@ -154,7 +154,7 @@ void main() {
       await pumpScreen(tester, const BookScreen(scheduleId: 's1'), handler: api.call);
       await tapOn(tester, button('Pesan sekarang'));
       await tapOn(tester, button('Verifikasi email'));
-      expect(find.text('/verify-email'), findsOneWidget);
+      expect(find.text('/verify-email?from=%2Ft%2Fbook%2Fs1'), findsOneWidget);
     });
 
     testWidgets('an existing booking is offered instead of a second one', (tester) async {
@@ -429,12 +429,7 @@ void main() {
 
     testWidgets('saving the account calls PUT once', (tester) async {
       final api = Backend({'PUT /bookings/b1/refund-account': (_) => {'saved': true}});
-      await pumpScreen(
-        tester,
-        const RefundAccountScreen(bookingId: 'b1'),
-        handler: api.call,
-        overrides: [putDioProvider.overrideWithValue(Dio()..httpClientAdapter = FakeAdapter(api.call))],
-      );
+      await pumpScreen(tester, const RefundAccountScreen(bookingId: 'b1'), handler: api.call);
       await tester.enterText(field('Nama bank'), 'BCA');
       await tester.enterText(field('Nomor rekening'), '555666');
       await tester.enterText(field('Nama pemilik rekening'), 'Siti');

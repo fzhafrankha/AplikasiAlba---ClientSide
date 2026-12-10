@@ -131,7 +131,8 @@ class _BookScreenState extends ConsumerState<BookScreen> {
             Section(children: [
               const Text('Verifikasi email dulu sebelum booking.'),
               FilledButton.tonal(
-                onPressed: () => context.push('/verify-email'),
+                onPressed: () => context.go(
+                    Uri(path: '/verify-email', queryParameters: {'from': '/t/book/${widget.scheduleId}'}).toString()),
                 child: const Text('Verifikasi email'),
               ),
             ]),

@@ -1,10 +1,8 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
 import '../../core/config.dart';
 import '../../core/format.dart';
-import '../../core/tokens.dart';
 import '../../core/upload.dart';
 import '../auth/auth.dart';
 
@@ -266,13 +264,3 @@ final allRefundsProvider =
 final proofPickerProvider =
     Provider<Future<PickedFile?> Function()>((_) => () => pickFile(UploadPurpose.paymentProof));
 
-/// `ApiClient` has no `put`, which the refund account endpoint needs: this Dio
-/// carries the same auth until core offers one.
-final putDioProvider = Provider<Dio>((ref) {
-  Dio build() => Dio(BaseOptions(
-        baseUrl: appConfig.apiRoot.toString(),
-        connectTimeout: AppConfig.requestTimeout,
-        receiveTimeout: AppConfig.requestTimeout,
-      ));
-  return build()..interceptors.add(AuthInterceptor(ref.watch(tokenManagerProvider), build()));
-});
