@@ -58,17 +58,22 @@ mixin _Submit<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 }
 
 class _AuthPage extends StatelessWidget {
-  const _AuthPage({required this.title, required this.formKey, required this.children, this.notice});
+  const _AuthPage({required this.title, required this.formKey, required this.children, this.notice, this.backTo});
 
   final String title;
   final GlobalKey<FormState> formKey;
   final String? notice;
   final List<Widget> children;
 
+  /// Where the system back button leads; these pages replace each other, so
+  /// without it Android would close the app.
+  final String? backTo;
+
   @override
   Widget build(BuildContext context) {
+    final to = backTo;
     final theme = Theme.of(context);
-    return Scaffold(
+    final page = Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -96,6 +101,14 @@ class _AuthPage extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (to == null) return page;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go(to);
+      },
+      child: page,
     );
   }
 }
@@ -208,6 +221,7 @@ class _RegisterState extends ConsumerState<RegisterScreen> with _Submit {
   @override
   Widget build(BuildContext context) {
     return _AuthPage(
+      backTo: '/login',
       title: 'Gabung Trevora',
       formKey: formKey,
       children: [
@@ -352,6 +366,7 @@ class _ForgotState extends ConsumerState<ForgotPasswordScreen> with _Submit {
   Widget build(BuildContext context) {
     return _AuthPage(
       title: 'Lupa kata sandi',
+      backTo: '/login',
       notice: _codeSent ? 'Kalau email itu terdaftar, kodenya sudah dikirim.' : null,
       formKey: formKey,
       children: [

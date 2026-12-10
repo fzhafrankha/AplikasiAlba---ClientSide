@@ -43,6 +43,17 @@ Future<void> tap(WidgetTester tester, Finder finder) async {
 Finder button(String label) => find.widgetWithText(FilledButton, label);
 
 void main() {
+  testWidgets('system back from register and forgot password returns to login', (tester) async {
+    await pumpApp(tester);
+    for (final link in ['Belum punya akun? Daftar', 'Lupa kata sandi?']) {
+      await tap(tester, find.text(link));
+      expect(button('Masuk'), findsNothing);
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pumpAndSettle();
+      expect(button('Masuk'), findsOneWidget);
+    }
+  });
+
   group('redirectFor', () {
     final traveller = SignedIn(user());
     final guide = SignedIn(user(UserRole.tourGuide));
