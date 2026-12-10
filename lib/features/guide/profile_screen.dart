@@ -282,17 +282,19 @@ class _KycFormState extends ConsumerState<_KycForm> {
 
   Future<void> _submit() async {
     final valid = _form.currentState!.validate();
-    final hasId = _documents.any((d) => d.type == 'id_card');
+    // The list can still be edited while uploads run.
+    final documents = [..._documents];
+    final hasId = documents.any((d) => d.type == 'id_card');
     setState(() => _missingId = !hasId);
     if (!valid || !hasId) return;
     final api = ref.read(apiClientProvider);
     final uploader = ref.read(uploaderProvider);
-    for (final d in _documents) {
+    for (final d in documents) {
       _keys[d.file] ??= await uploader.upload(UploadPurpose.guideKyc, d.file);
     }
     await api.post('/me/tourguide-profile/verification', body: {
       'documents': [
-        for (final d in _documents) {'type': d.type, 'file_key': _keys[d.file]},
+        for (final d in documents) {'type': d.type, 'file_key': _keys[d.file]},
       ],
       'bank_account': _bank.json,
     });

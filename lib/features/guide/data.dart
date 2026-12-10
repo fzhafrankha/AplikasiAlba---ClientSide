@@ -118,11 +118,12 @@ class Schedule {
         meetingPoint = text(j['meeting_point']),
         lat = text(j['meeting_point_lat']),
         lng = text(j['meeting_point_lng']),
+        mapsUrl = text(j['meeting_point_maps_url']),
         status = text(j['status']),
         cancelledReason = text(j['cancelled_reason']);
 
   final String id, destinationId, destinationName, title, description, category, date, startTime, endTime;
-  final String timezone, price, currency, meetingPoint, lat, lng, status, cancelledReason;
+  final String timezone, price, currency, meetingPoint, lat, lng, mapsUrl, status, cancelledReason;
   final int capacity, bookedCount;
 }
 

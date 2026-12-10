@@ -63,12 +63,9 @@ class ScheduleDetailScreen extends ConsumerWidget {
             Text('${s.bookedCount} dari ${s.capacity} kursi terisi'),
             if (s.category.isNotEmpty) Text('Kategori: ${s.category}'),
             if (s.meetingPoint.isNotEmpty) Text('Titik temu: ${s.meetingPoint}'),
-            if (s.lat.isNotEmpty && s.lng.isNotEmpty)
+            if (Uri.tryParse(s.mapsUrl) case final url? when s.mapsUrl.isNotEmpty)
               TextButton.icon(
-                onPressed: () => launchUrl(Uri.https('www.google.com', '/maps/dir/', {
-                  'api': '1',
-                  'destination': '${s.lat},${s.lng}',
-                })),
+                onPressed: () => launchUrl(url),
                 icon: const Icon(Icons.map_outlined),
                 label: const Text('Buka rute'),
               ),

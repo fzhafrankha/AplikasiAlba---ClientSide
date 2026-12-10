@@ -282,6 +282,8 @@ void main() {
       await pumpScreen(tester, const ScheduleDetailScreen(id: 's1'), handler: api.call);
       expect(enabled(tester, 'Publikasikan'), isTrue);
       expect(find.textContaining('setelah akunmu terverifikasi'), findsNothing);
+      // No coordinates from the server means no route link.
+      expect(find.text('Buka rute'), findsNothing);
     });
 
     testWidgets('unverified guide cannot publish', (tester) async {
