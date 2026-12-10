@@ -275,9 +275,9 @@ class ConversationController extends Notifier<Conversation> {
     unawaited(_dispatch(message));
   }
 
-  Future<void> _dispatch(OutgoingMessage message) async {
+  Future<void> _dispatch(OutgoingMessage message, {bool socket = true}) async {
     final id = message.clientId;
-    if (_realtime.send('message:send', {'chat_room_id': roomId, ...message.body, 'client_message_id': id})) {
+    if (socket && _realtime.send('message:send', {'chat_room_id': roomId, ...message.body, 'client_message_id': id})) {
       _ackTimers[id]?.cancel();
       _ackTimers[id] = Timer(ChatConfig.ackTimeout, () => unawaited(_giveUp(id)));
       return;
@@ -309,7 +309,8 @@ class ConversationController extends Notifier<Conversation> {
     final message = state.pending.where((m) => m.clientId == clientId).firstOrNull;
     if (message == null) return; // The first attempt had been stored.
     if (!reached) return _fail(clientId, 'Nggak bisa terhubung. Coba lagi.');
-    await _dispatch(message);
+    // Over REST: a half-open socket still accepts frames that go nowhere.
+    await _dispatch(message, socket: false);
   }
 
   void _fail(String clientId, String error) {
@@ -332,7 +333,8 @@ class ConversationController extends Notifier<Conversation> {
     if (i < 0) return message.fileUrl;
     // The page of one before the next newer message is exactly this message.
     final page = await _fetch(before: i == 0 ? null : state.messages[i - 1].id, limit: 1);
-    if (!ref.mounted || page.isEmpty) return message.fileUrl;
+    // A message not in the list yet can sit between them: never open another one.
+    if (!ref.mounted || page.firstOrNull?.id != message.id) return message.fileUrl;
     _merge(page, settle: false);
     return page.first.fileUrl;
   }

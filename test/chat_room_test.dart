@@ -307,7 +307,7 @@ void main() {
     expect(backend.sends, isEmpty);
   });
 
-  testWidgets('no ack: fails, and retry sends again only because it is not stored', (tester) async {
+  testWidgets('no ack: fails, and retry goes over REST because the socket may be dead', (tester) async {
     final backend = ChatBackend();
     final realtime = FakeRealtime();
     await pumpRoom(tester, backend, realtime);
@@ -319,10 +319,10 @@ void main() {
 
     await tester.tap(find.text('Kirim ulang'));
     await tester.pumpAndSettle();
-    final frames = realtime.frames('message:send');
-    expect(frames.length, 2);
-    expect(frames[1]['client_message_id'], frames[0]['client_message_id']);
-    await tester.pump(ChatConfig.ackTimeout);
+    expect(realtime.frames('message:send').length, 1);
+    expect(backend.sends.length, 1);
+    expect(find.text('Halo'), findsOneWidget);
+    expect(find.text('Gagal terkirim'), findsNothing);
   });
 
   testWidgets('retry after a lost response does not send twice', (tester) async {
@@ -471,5 +471,16 @@ void main() {
     final backend = ChatBackend();
     await pumpRoom(tester, backend, FakeRealtime(), screen: const OpenChatScreen(bookingId: 'b1'));
     expect(backend.posts.first.$2, {'kind': 'guide', 'booking_id': 'b1'});
+  });
+
+  testWidgets('room fits a wide screen', (tester) async {
+    await pumpScreen(tester, const ChatRoomScreen(roomId: roomId),
+        handler: ChatBackend([message(1, content: 'panjang ' * 100)]).call,
+        size: const Size(1200, 900),
+        overrides: [
+          sessionProvider.overrideWith(FakeSession.new),
+          realtimeProvider.overrideWithValue(FakeRealtime()),
+        ]);
+    expect(tester.takeException(), isNull);
   });
 }

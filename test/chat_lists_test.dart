@@ -144,6 +144,14 @@ void main() {
       expect(find.text('Judul n3'), findsOneWidget);
     });
 
+    testWidgets('fits a wide screen', (tester) async {
+      await pumpScreen(tester, const NotificationsScreen(), handler: handler, size: const Size(1200, 900), overrides: [
+        sessionProvider.overrideWith(FakeSession.new),
+        realtimeProvider.overrideWithValue(FakeRealtime()),
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('empty state', (tester) async {
       items = [];
       await pump(tester, const NotificationsScreen(), handler);
