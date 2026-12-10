@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/auth.dart';
@@ -65,7 +66,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
     });
     final turn = _turn;
     try {
-      final data = await ref.read(aiApiProvider).post('/ai/chat', body: {
+      final data = await ref.read(apiClientProvider).post('/ai/chat', receiveTimeout: AppConfig.aiTimeout, body: {
         'message': message,
         'conversation_id': ?_conversationId,
         if (_conversationId == null) 'trip_id': ?widget.tripId,

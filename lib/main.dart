@@ -34,6 +34,9 @@ class TrevoraApp extends ConsumerWidget {
         title: 'Trevora',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
+        locale: const Locale('id'),
+        supportedLocales: const [Locale('id')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         routerConfig: ref.watch(routerProvider),
       );
 }

@@ -36,6 +36,8 @@ const _messages = {
   'FORBIDDEN': 'Kamu nggak punya akses ke ini.',
   'INVALID_PASSWORD': 'Kata sandinya salah.',
   'INVALID_COUNTRY': 'Negara yang dipilih nggak dikenal.',
+  'MAPS_UNAVAILABLE': 'Layanan peta belum tersedia.',
+  'ROUTE_NOT_FOUND': 'Rute nggak ditemukan.',
   'UPLOAD_FAILED': 'Unggahan gagal. Coba lagi.',
   'FILE_TOO_LARGE': 'Filenya terlalu besar.',
   'UNSUPPORTED_FILE_TYPE': 'Jenis file ini belum didukung.',
@@ -87,8 +89,14 @@ class ApiClient {
   Future<Object?> get(String path, {Map<String, Object?>? query}) =>
       _send(() => _dio.get(path, queryParameters: query));
 
-  Future<Object?> post(String path, {Object? body, Map<String, String>? headers, bool public = false}) =>
-      _send(() => _dio.post(path, data: body, options: Options(headers: headers, extra: {'public': public})));
+  /// [receiveTimeout] is for endpoints slower than the default, such as AI.
+  Future<Object?> post(String path,
+          {Object? body, Map<String, String>? headers, bool public = false, Duration? receiveTimeout}) =>
+      _send(() => _dio.post(path,
+          data: body,
+          options: Options(headers: headers, receiveTimeout: receiveTimeout, extra: {'public': public})));
+
+  Future<Object?> put(String path, {Object? body}) => _send(() => _dio.put(path, data: body));
 
   Future<Object?> patch(String path, {Object? body}) => _send(() => _dio.patch(path, data: body));
 

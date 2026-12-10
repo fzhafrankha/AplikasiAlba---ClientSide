@@ -59,6 +59,10 @@ void main() {
       expect(go(guide, '/t/home'), '/g/home');
       expect(go(traveller, '/login'), '/t/home');
     });
+    test('a reload keeps the query of the deep link', () {
+      final splash = go(const SessionLoading(), '/t/guides?destination_id=7')!;
+      expect(go(traveller, splash), '/t/guides?destination_id=7');
+    });
     test('ignores a foreign from', () {
       expect(go(traveller, '/splash?from=https%3A%2F%2Fevil.example'), '/t/home');
     });
@@ -76,6 +80,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('TREVORA'), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('framework widgets speak Indonesian', (tester) async {
+    await pumpApp(tester, stored: tokens('a'));
+    final context = tester.element(find.byType(NavigationBar));
+    expect(MaterialLocalizations.of(context).cancelButtonLabel, 'Batal');
   });
 
   testWidgets('narrow screen uses a bottom bar with traveller tabs', (tester) async {

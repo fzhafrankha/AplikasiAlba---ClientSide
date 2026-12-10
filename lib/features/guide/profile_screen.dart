@@ -227,7 +227,7 @@ class _BankFormState extends ConsumerState<_BankForm> {
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     // `patch` on this client goes out as PUT.
-    await ref.read(guideBankClientProvider).patch('/me/tourguide-profile/bank-account', body: _bank.json);
+    await ref.read(apiClientProvider).put('/me/tourguide-profile/bank-account', body: _bank.json);
     if (!mounted) return;
     _bank.clear();
     _reload(ref);

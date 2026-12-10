@@ -14,6 +14,9 @@ class AppConfig {
 
   static const requestTimeout = Duration(seconds: 20);
 
+  /// The backend waits up to 120s for the AI provider.
+  static const aiTimeout = Duration(seconds: 130);
+
   /// Refresh this long before the access token expires.
   static const refreshLeeway = Duration(seconds: 30);
 

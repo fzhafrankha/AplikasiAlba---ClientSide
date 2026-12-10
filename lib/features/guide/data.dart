@@ -1,9 +1,7 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
 import '../../core/config.dart';
-import '../../core/tokens.dart';
 import '../../core/upload.dart';
 import '../auth/auth.dart';
 
@@ -134,22 +132,6 @@ ApiClient _api(Ref ref) {
 }
 
 final guidePickFileProvider = Provider<Future<PickedFile?> Function(UploadPurpose)>((_) => pickFile);
-
-/// [ApiClient] has no `put`: this client sends its `patch` as PUT.
-ApiClient guideBankClient(Dio dio) => ApiClient(dio
-  ..interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-    options.method = 'PUT';
-    handler.next(options);
-  })));
-
-final guideBankClientProvider = Provider<ApiClient>((ref) {
-  Dio dio() => Dio(BaseOptions(
-        baseUrl: appConfig.apiRoot.toString(),
-        connectTimeout: AppConfig.requestTimeout,
-        receiveTimeout: AppConfig.requestTimeout,
-      ));
-  return guideBankClient(dio()..interceptors.add(AuthInterceptor(ref.watch(tokenManagerProvider), dio())));
-});
 
 final dashboardProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
     (ref) async => map(await _api(ref).get('/me/dashboard')));

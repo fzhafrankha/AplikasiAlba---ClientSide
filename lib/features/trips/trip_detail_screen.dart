@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
@@ -103,8 +104,9 @@ class _DetailState extends ConsumerState<_Detail> {
     setState(() => _generating = true);
     await _run(() async {
       final data = await ref
-          .read(aiApiProvider)
-          .post('/trips/${trip.id}/itinerary/${again ? 'regenerate' : 'generate'}') as Map<String, dynamic>;
+          .read(apiClientProvider)
+          .post('/trips/${trip.id}/itinerary/${again ? 'regenerate' : 'generate'}',
+              receiveTimeout: AppConfig.aiTimeout) as Map<String, dynamic>;
       if (!mounted) return;
       _summary = data['summary'] as String?;
       _disclaimer = data['disclaimer'] as String?;

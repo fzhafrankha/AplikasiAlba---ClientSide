@@ -236,7 +236,7 @@ class _RouteActionsState extends ConsumerState<RouteActions> {
         setState(() => _travel = '${route['distance_km']} km, sekitar ${route['travel_time_minutes']} menit');
       }
     } on ApiException catch (e) {
-      if (mounted) showError(context, mapsError(e));
+      if (mounted) showError(context, e);
     } catch (_) {
       if (mounted) showMessage(context, 'Lokasimu nggak bisa dibaca. Izinkan akses lokasi lalu coba lagi.');
     }

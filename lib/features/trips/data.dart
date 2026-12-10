@@ -1,15 +1,10 @@
 // Models, providers and wording for trips, itinerary and the AI planner.
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
 import '../../core/config.dart';
-import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../auth/auth.dart';
-
-/// Server `AI_TIMEOUT` is 120s, far above the app's normal request timeout.
-const aiTimeout = Duration(seconds: 150);
 
 /// Backend limits.
 const maxTripDays = 60;
@@ -226,17 +221,6 @@ final placesProvider = FutureProvider.autoDispose.family<List<Named>, String>(
       .items),
 );
 
-/// Same session and token manager as [apiClientProvider], with a receive timeout long
-/// enough for the AI. For AI calls only.
-final aiApiProvider = Provider<ApiClient>((ref) {
-  Dio dio() => Dio(BaseOptions(
-        baseUrl: appConfig.apiRoot.toString(),
-        connectTimeout: AppConfig.requestTimeout,
-        receiveTimeout: aiTimeout,
-      ));
-  return ApiClient(dio()..interceptors.add(AuthInterceptor(ref.watch(tokenManagerProvider), dio())));
-});
-
 typedef Conversation = ({String id, String title, DateTime? updatedAt});
 
 final conversationsProvider = FutureProvider.autoDispose<List<Conversation>>((ref) async {
@@ -262,8 +246,6 @@ final messagesProvider = FutureProvider.autoDispose.family<List<ChatMessage>, St
 final recommendationProvider =
     FutureProvider.autoDispose.family<Map<String, dynamic>, ({String tripId, bool fresh})>((ref, arg) async {
   _perAccount(ref);
-  return await ref.watch(aiApiProvider).post('/ai/recommendations', body: {
-    'trip_id': arg.tripId,
-    'fresh': arg.fresh,
-  }) as Map<String, dynamic>;
+  return await ref.watch(apiClientProvider).post('/ai/recommendations',
+      receiveTimeout: AppConfig.aiTimeout, body: {'trip_id': arg.tripId, 'fresh': arg.fresh}) as Map<String, dynamic>;
 });

@@ -76,7 +76,7 @@ class GatedAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-/// Pumps with the AI client answering from the same handler.
+/// [ai], when given, replaces the client so a test can hold POSTs back.
 Future<List<RequestOptions>> pump(
   WidgetTester tester,
   Widget screen,
@@ -90,10 +90,7 @@ Future<List<RequestOptions>> pump(
     return handler(o);
   }
 
-  await pumpScreen(tester, screen,
-      handler: record,
-      size: size,
-      overrides: [aiApiProvider.overrideWithValue(ai ?? fakeApi(record))]);
+  await pumpScreen(tester, screen, handler: record, size: size, api: ai);
   return calls;
 }
 
@@ -300,11 +297,13 @@ void main() {
     });
 
     testWidgets('AI itinerary: one request while pending, then summary and disclaimer', (tester) async {
-      final server = GatedAdapter((o) => ok({
-            'itinerary': [],
-            'summary': 'Tiga hari santai.',
-            'disclaimer': 'Cek sumber resmi ya.',
-          }));
+      final server = GatedAdapter((o) => o.method == 'GET'
+          ? ok(trip())
+          : ok({
+              'itinerary': [],
+              'summary': 'Tiga hari santai.',
+              'disclaimer': 'Cek sumber resmi ya.',
+            }));
       await pump(tester, const TripDetailScreen(id: 't1'), (o) => ok(trip()),
           ai: ApiClient(Dio()..httpClientAdapter = server), size: const Size(400, 2000));
       final generate = find.widgetWithText(FilledButton, 'Buat itinerary dengan AI');
@@ -376,8 +375,9 @@ void main() {
     }
 
     testWidgets('keeps the conversation and shows the disclaimer', (tester) async {
-      final server = GatedAdapter(
-          (o) => ok({'conversation_id': 'v1', 'reply': 'Coba ramen halal.', 'disclaimer': 'Cek sumber resmi ya.'}));
+      final server = GatedAdapter((o) => o.method == 'GET'
+          ? ok([])
+          : ok({'conversation_id': 'v1', 'reply': 'Coba ramen halal.', 'disclaimer': 'Cek sumber resmi ya.'}));
       final bodies = <Object?>[];
       server.gate.complete();
       final client = ApiClient(Dio()

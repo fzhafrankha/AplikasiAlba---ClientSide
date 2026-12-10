@@ -46,6 +46,7 @@ Future<void> pumpScreen(
   Widget screen, {
   required ResponseBody Function(RequestOptions) handler,
   List<Override> overrides = const [],
+  ApiClient? api,
   Size size = const Size(400, 900),
 }) async {
   tester.view.physicalSize = size;
@@ -58,7 +59,7 @@ Future<void> pumpScreen(
   addTearDown(router.dispose);
   await tester.pumpWidget(ProviderScope(
     retry: (_, _) => null,
-    overrides: [apiClientProvider.overrideWithValue(fakeApi(handler)), ...overrides],
+    overrides: [apiClientProvider.overrideWithValue(api ?? fakeApi(handler)), ...overrides],
     child: MaterialApp.router(theme: buildTheme(), routerConfig: router),
   ));
   await tester.pumpAndSettle();

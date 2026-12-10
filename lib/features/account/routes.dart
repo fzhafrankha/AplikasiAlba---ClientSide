@@ -57,6 +57,7 @@ class ProfileTab extends ConsumerWidget {
               ],
               for (final link in [
                 (icon: Icons.manage_accounts_rounded, label: 'Edit akun', path: guide ? '/g/account' : '/t/account'),
+                if (guide) (icon: Icons.badge_rounded, label: 'Profil pemandu', path: '/g/guide-profile'),
                 if (!guide) ..._travellerLinks,
               ])
                 ListTile(

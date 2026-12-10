@@ -68,6 +68,23 @@ void main() {
     expect((page.total, page.hasMore), (21, false));
   });
 
+  test('put and a per-request receive timeout reach dio', () async {
+    final seen = <(String, Duration?)>[];
+    final api = fakeApi((o) {
+      seen.add((o.method, o.receiveTimeout));
+      return ok(null);
+    });
+    await api.put('/x', body: {'a': 1});
+    await api.post('/ai', receiveTimeout: const Duration(seconds: 130));
+    expect(seen.map((e) => e.$1), ['PUT', 'POST']);
+    expect(seen.last.$2, const Duration(seconds: 130));
+  });
+
+  test('maps errors have their own words', () {
+    expect(messageFor(const ApiException('MAPS_UNAVAILABLE')), contains('peta'));
+    expect(messageFor(const ApiException('ROUTE_NOT_FOUND')), contains('Rute'));
+  });
+
   group('upload', () {
     PickedFile file(String type, int size) =>
         PickedFile(name: 'a', contentType: type, bytes: Uint8List(size));

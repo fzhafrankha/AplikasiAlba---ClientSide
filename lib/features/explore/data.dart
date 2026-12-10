@@ -290,19 +290,8 @@ final guideProvider = FutureProvider.autoDispose
 final destinationOptionsProvider = FutureProvider.autoDispose<List<Destination>>((ref) async =>
     [for (final d in (await ref.watch(apiClientProvider).getPage('/destinations', query: {'per_page': 100})).items) Destination.fromJson(d)]);
 
-/// Core has no text for the maps codes, so it travels as the server message.
-ApiException mapsError(ApiException e) => switch (e.code) {
-      'MAPS_UNAVAILABLE' => const ApiException('MAPS_UNAVAILABLE', serverMessage: 'Layanan peta belum tersedia.'),
-      'ROUTE_NOT_FOUND' => const ApiException('ROUTE_NOT_FOUND', serverMessage: 'Rute nggak ditemukan.'),
-      _ => e,
-    };
-
 final mapSearchProvider = FutureProvider.autoDispose.family<List<Place>, String>((ref, q) async {
-  try {
-    return _items(await ref.watch(apiClientProvider).get('/maps/places/search', query: {'q': q, 'lang': 'id'}), Place.fromJson);
-  } on ApiException catch (e) {
-    throw mapsError(e);
-  }
+  return _items(await ref.watch(apiClientProvider).get('/maps/places/search', query: {'q': q, 'lang': 'id'}), Place.fromJson);
 });
 
 /// A paginated list that grows with "Muat lagi". The key is the path with its filters.

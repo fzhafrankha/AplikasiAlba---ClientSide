@@ -203,9 +203,7 @@ void main() {
         'GET /me': (_) => me(bank: 'BCA ******7890 a.n. Alex Tanaka'),
         'PUT /me/tourguide-profile/bank-account': (_) => ok(profile()),
       });
-      final bank = guideBankClient(Dio()..httpClientAdapter = FakeAdapter(api.call));
-      await pumpScreen(tester, const GuideProfileScreen(),
-          handler: api.call, overrides: [guideBankClientProvider.overrideWithValue(bank)]);
+      await pumpScreen(tester, const GuideProfileScreen(), handler: api.call);
       expect(find.textContaining('******7890'), findsOneWidget);
       expect(find.text('Ajukan verifikasi'), findsNothing);
       await tester.ensureVisible(field('Nama bank'));

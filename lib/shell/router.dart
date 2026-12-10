@@ -38,7 +38,7 @@ String? redirectFor(SessionState session, Uri location) {
   final path = location.path;
   switch (session) {
     case SessionLoading() || SessionError():
-      return path == '/splash' ? null : Uri(path: '/splash', queryParameters: {'from': path}).toString();
+      return path == '/splash' ? null : Uri(path: '/splash', queryParameters: {'from': location.toString()}).toString();
     case SignedOut():
       return const {'/login', '/register', '/forgot-password'}.contains(path) ? null : '/login';
     case SignedIn(:final user):
