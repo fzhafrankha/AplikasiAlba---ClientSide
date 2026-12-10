@@ -35,6 +35,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
   /// the proof it already has.
   String? _fileKey;
   String? _idempotencyKey;
+  String? _sentBody;
 
   @override
   void dispose() {
@@ -84,16 +85,19 @@ class _PayScreenState extends ConsumerState<PayScreen> {
     try {
       final fileKey = _fileKey ??= await ref.read(uploaderProvider).upload(UploadPurpose.paymentProof, file);
       if (!mounted) return;
-      final data = await api.post('/bookings/${widget.bookingId}/payment-proofs', headers: {
-        'Idempotency-Key': _idempotencyKey ??= newIdempotencyKey(),
-      }, body: {
+      final body = {
         'bank_account_id': accountId,
         'file_key': fileKey,
         'sender_name': _senderName.text.trim(),
         'sender_bank': _senderBank.text.trim(),
         'transferred_amount': amount,
         'transfer_date': apiDate(_date),
-      });
+      };
+      // The server replays the stored proof for a known key, whatever the body says.
+      if ('$body' != _sentBody) _idempotencyKey = null;
+      _sentBody = '$body';
+      final data = await api.post('/bookings/${widget.bookingId}/payment-proofs',
+          headers: {'Idempotency-Key': _idempotencyKey ??= newIdempotencyKey()}, body: body);
       if (!mounted) return;
       final proof = PaymentProof.fromJson(data is Map<String, dynamic> ? data : const {});
       if (proof.status == 'rejected') {

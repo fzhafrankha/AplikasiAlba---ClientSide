@@ -157,6 +157,13 @@ void main() {
       expect(find.text('/verify-email?from=%2Ft%2Fbook%2Fs1'), findsOneWidget);
     });
 
+    testWidgets('entered without history, there is still a way home', (tester) async {
+      final api = Backend({'GET /tour-schedules/s1': (_) => schedule(), 'GET /trips': (_) => <Object>[]});
+      await pumpScreen(tester, const BookScreen(scheduleId: 's1'), handler: api.call);
+      await tapOn(tester, find.byTooltip('Ke beranda'));
+      expect(find.text('/splash'), findsOneWidget);
+    });
+
     testWidgets('an existing booking is offered instead of a second one', (tester) async {
       final api = Backend({
         'GET /tour-schedules/s1': (_) => schedule(),
@@ -298,12 +305,18 @@ void main() {
           ],
         );
 
-    Backend backend(Object? Function(RequestOptions) submit) => Backend({
-          'GET /bookings/b1/payment-instructions': (_) => instructions(),
-          'POST /uploads/presign': (_) => {'upload_url': 'http://storage/x', 'file_key': 'private/payment-proofs/x.png'},
-          'PUT http://storage/x': (_) => null,
-          'POST /bookings/b1/payment-proofs': submit,
-        });
+    Backend backend(Object? Function(RequestOptions) submit) {
+      var uploads = 0; // As on the server, every upload gets its own key.
+      return Backend({
+        'GET /bookings/b1/payment-instructions': (_) => instructions(),
+        'POST /uploads/presign': (_) => {
+              'upload_url': 'http://storage/x',
+              'file_key': 'private/payment-proofs/x${++uploads == 1 ? '' : uploads}.png',
+            },
+        'PUT http://storage/x': (_) => null,
+        'POST /bookings/b1/payment-proofs': submit,
+      });
+    }
 
     Future<void> fillForm(WidgetTester tester) async {
       await tester.enterText(field('Nama pengirim'), 'Budi Santoso');
@@ -343,6 +356,21 @@ void main() {
       expect(posts, hasLength(2));
       expect(keyOf(posts[1]), keyOf(posts[0]));
       expect(api.to('PUT http://storage/x'), hasLength(1));
+    });
+
+    testWidgets('a changed file or field after a failure is not sent under the old key', (tester) async {
+      var online = false;
+      final api = backend((_) => online ? {'id': 'p1', 'status': 'submitted'} : throw Exception('offline'));
+      await pumpPay(tester, api);
+      await fillForm(tester);
+      await tapOn(tester, button('Kirim bukti'));
+      await tapOn(tester, find.textContaining('Ganti file bukti'));
+      await tapOn(tester, button('Kirim bukti'));
+      await tester.enterText(field('Nama pengirim'), 'Siti');
+      online = true;
+      await tapOn(tester, button('Kirim bukti'));
+      final posts = api.to('POST /bookings/b1/payment-proofs');
+      expect(posts.map(keyOf).toSet(), hasLength(3));
     });
 
     testWidgets('a replayed rejected proof is not called sent, and the next try gets a new key', (tester) async {

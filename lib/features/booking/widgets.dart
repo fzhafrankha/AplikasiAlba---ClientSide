@@ -21,7 +21,18 @@ class BookingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title), actions: actions),
+        appBar: AppBar(
+          title: Text(title),
+          actions: actions,
+          leading: context.canPop() || StatefulNavigationShell.maybeOf(context) != null
+              ? null
+              : IconButton(
+                  tooltip: 'Ke beranda',
+                  icon: const Icon(Icons.home_rounded),
+                  // Splash sends a signed-in user to their own home.
+                  onPressed: () => context.go('/splash'),
+                ),
+        ),
         body: SafeArea(
           child: Align(
             alignment: Alignment.topCenter,

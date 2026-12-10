@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 
 import '../../core/format.dart';
 import '../../core/realtime.dart';
@@ -104,6 +105,8 @@ class ConversationController extends Notifier<Conversation> {
   final String roomId;
   String _me = '';
   final _ackTimers = <String, Timer>{};
+  /// One per pending message, so leaving the room cannot drop it unnoticed.
+  final _links = <String, KeepAliveLink>{};
   Timer? _typingTimer;
   DateTime? _typingSentAt;
 
@@ -119,6 +122,7 @@ class ConversationController extends Notifier<Conversation> {
       for (final timer in _ackTimers.values) {
         timer.cancel();
       }
+      _links.clear();
       _typingTimer?.cancel();
     });
     unawaited(Future.microtask(sync));
@@ -166,7 +170,7 @@ class ConversationController extends Notifier<Conversation> {
       final old = byId[m.id];
       if (settle && old == null && m.senderId == _me) {
         final i = pending.indexWhere((p) => p.matches(m));
-        if (i >= 0) _ackTimers.remove(pending.removeAt(i).clientId)?.cancel();
+        if (i >= 0) _release(pending.removeAt(i).clientId);
       }
       // A slow response must not undo a read receipt on my message.
       final readAt = old?.readAt;
@@ -271,6 +275,7 @@ class ConversationController extends Notifier<Conversation> {
   }
 
   void _send(OutgoingMessage message) {
+    _links[message.clientId] = ref.keepAlive();
     state = state.copyWith(pending: [...state.pending, message]);
     unawaited(_dispatch(message));
   }
@@ -282,7 +287,6 @@ class ConversationController extends Notifier<Conversation> {
       _ackTimers[id] = Timer(ChatConfig.ackTimeout, () => unawaited(_giveUp(id)));
       return;
     }
-    final link = ref.keepAlive();
     try {
       final stored = await ref.read(apiClientProvider).post(_path, body: message.body);
       if (!ref.mounted) return;
@@ -291,8 +295,6 @@ class ConversationController extends Notifier<Conversation> {
       ref.invalidate(roomsProvider);
     } on Exception catch (e) {
       if (ref.mounted) _fail(id, errorText(e));
-    } finally {
-      link.close();
     }
   }
 
@@ -318,8 +320,13 @@ class ConversationController extends Notifier<Conversation> {
     _replace(clientId, (m) => m.withError(error));
   }
 
-  void _remove(String clientId) {
+  void _release(String clientId) {
     _ackTimers.remove(clientId)?.cancel();
+    _links.remove(clientId)?.close();
+  }
+
+  void _remove(String clientId) {
+    _release(clientId);
     state = state.copyWith(pending: [for (final m in state.pending) if (m.clientId != clientId) m]);
   }
 

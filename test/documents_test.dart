@@ -282,6 +282,16 @@ void main() {
     expect(find.text('A1234567'), findsNothing);
   });
 
+  testWidgets('an expired passport counts days since, not negative days left', (tester) async {
+    await pump(tester, const PassportScreen(), (o) {
+      if (o.path != '/me/passport-status') return null;
+      return ok({'has_passport': true, 'status': 'expired', 'expiration_date': '2026-11-01',
+        'days_until_expiry': -39, 'missing_fields': <String>[]});
+    });
+    expect(find.textContaining('sudah lewat 39 hari'), findsOneWidget);
+    expect(find.textContaining('-39'), findsNothing);
+  });
+
   testWidgets('passport with nothing filled renders', (tester) async {
     await pump(tester, const PassportScreen(), (o) {
       if (o.path != '/me/passport-status') return null;

@@ -117,6 +117,18 @@ void main() {
               }),
         });
 
+    testWidgets('a cancelled tour is not listed as upcoming', (tester) async {
+      final api = Api({
+        'GET /me/dashboard': (_) => ok({
+              'profile': {'name': 'Alex Tanaka', 'profile': profile()},
+              'upcoming_schedules': [schedule(status: 'cancelled', title: 'Tur batal')],
+            }),
+      });
+      await pumpScreen(tester, const GuideHomeScreen(), handler: api.call);
+      expect(find.text('Tur batal'), findsNothing);
+      expect(find.text('Belum ada jadwal mendatang.'), findsOneWidget);
+    });
+
     testWidgets('shows server data per currency and links out', (tester) async {
       await pumpScreen(tester, const GuideHomeScreen(), handler: dashboard().call);
       expect(find.textContaining('Belum diverifikasi'), findsOneWidget);

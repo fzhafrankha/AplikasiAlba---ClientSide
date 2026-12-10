@@ -325,6 +325,25 @@ void main() {
     expect(find.text('Gagal terkirim'), findsNothing);
   });
 
+  testWidgets('leaving the room before the ack does not lose the message', (tester) async {
+    final inRoom = ValueNotifier(true);
+    await pumpRoom(tester, ChatBackend(), FakeRealtime(),
+        screen: ValueListenableBuilder(
+            valueListenable: inRoom,
+            builder: (_, open, _) => open ? const ChatRoomScreen(roomId: roomId) : const SizedBox()));
+    await type(tester, 'Halo');
+
+    inRoom.value = false;
+    await tester.pumpAndSettle();
+    await tester.pump(ChatConfig.ackTimeout);
+    await tester.pumpAndSettle();
+    inRoom.value = true;
+    await tester.pumpAndSettle();
+
+    expect(find.text('Halo'), findsOneWidget);
+    expect(find.text('Gagal terkirim'), findsOneWidget);
+  });
+
   testWidgets('retry after a lost response does not send twice', (tester) async {
     final backend = ChatBackend()
       ..sendFailure = 'NETWORK'

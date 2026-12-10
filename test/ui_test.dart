@@ -72,6 +72,11 @@ void main() {
       final splash = go(const SessionLoading(), '/verify-email')!;
       expect(go(unverified, splash), '/verify-email');
     });
+    test('a reload keeps where verification was asked from', () {
+      final unverified = SignedIn(user(UserRole.traveller, false));
+      const page = '/verify-email?from=%2Ft%2Fbook%2Fs1';
+      expect(go(unverified, go(const SessionLoading(), page)!), page);
+    });
     test('ignores a foreign from', () {
       expect(go(traveller, '/splash?from=https%3A%2F%2Fevil.example'), '/t/home');
     });

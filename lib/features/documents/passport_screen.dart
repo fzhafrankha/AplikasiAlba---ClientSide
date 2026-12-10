@@ -166,7 +166,9 @@ class _PassportState extends ConsumerState<PassportScreen> {
       children: [
         if (masked != null && masked.isNotEmpty) Info('Nomor paspor', masked),
         if (expiry != null)
-          Info('Berlaku sampai', days == null ? formatDate(expiry) : '${formatDate(expiry)} ($days hari lagi)'),
+          Info('Berlaku sampai', days == null
+              ? formatDate(expiry)
+              : '${formatDate(expiry)} (${days < 0 ? 'sudah lewat ${-days} hari' : '$days hari lagi'})'),
         if (missing.isNotEmpty) Info('Belum diisi', missing.join(', ')),
         if (validity != null) ...[
           Info(

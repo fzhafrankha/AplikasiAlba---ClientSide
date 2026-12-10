@@ -24,7 +24,11 @@ class GuideHomeScreen extends ConsumerWidget {
       builder: (data) {
         final account = map(data['profile']);
         final status = GuideProfile.fromJson(map(account['profile'])).status;
-        final schedules = [for (final j in maps(data['upcoming_schedules'])) Schedule.fromJson(j)];
+        // The server's upcoming list keeps cancelled tours.
+        final schedules = [
+          for (final j in maps(data['upcoming_schedules']))
+            if (j['status'] != 'cancelled') Schedule.fromJson(j)
+        ];
         final bookings = maps(data['recent_bookings']);
         final unread = (data['unread_notifications'] as num?)?.toInt() ?? 0;
         return RefreshIndicator(

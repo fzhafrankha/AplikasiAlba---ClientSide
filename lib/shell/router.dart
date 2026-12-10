@@ -50,7 +50,7 @@ String? redirectFor(SessionState session, Uri location) {
       if (path.startsWith(area)) return null;
       if (path == '/register' && !user.emailVerified) return '/verify-email';
       if (path != '/splash') return home;
-      if (from == '/verify-email' && !user.emailVerified) return from;
+      if (from != null && Uri.parse(from).path == '/verify-email' && !user.emailVerified) return from;
       return back;
   }
 }
