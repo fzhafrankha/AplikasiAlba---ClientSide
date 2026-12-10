@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 320">
+  <!-- TRE over VORA: stroked paths, each letter drawn as shadow, sticker outline, ink edge, colour. -->
+  <defs>
+    <path id="t" d="M10 14 L86 6 M50 12 L44 118"/>
+    <path id="r" d="M12 120 L18 8 C86 -4 94 58 22 66 M36 64 L82 118"/>
+    <path id="e" d="M82 10 L16 12 L10 116 L80 112 M14 62 L66 58"/>
+    <path id="v" d="M8 8 L44 118 L86 4"/>
+    <path id="o" d="M48 10 C2 8 0 114 46 118 C94 122 100 14 48 10 Z"/>
+    <path id="a" d="M6 120 L46 6 L88 116 M24 82 L68 78"/>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(62 26) rotate(-7)">
+      <use href="#t" x="6" y="9" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#t" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#t" stroke="#FFFFFF" stroke-width="34"/>
+      <use href="#t" stroke="#FF6B57" stroke-width="22"/>
+    </g>
+    <g transform="translate(166 18) rotate(4)">
+      <use href="#r" x="6" y="9" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#r" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#r" stroke="#FFFFFF" stroke-width="34"/>
+      <use href="#r" stroke="#12A8A0" stroke-width="22"/>
+    </g>
+    <g transform="translate(272 28) rotate(-4)">
+      <use href="#e" x="6" y="9" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#e" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#e" stroke="#FFFFFF" stroke-width="34"/>
+      <use href="#e" stroke="#F2B33D" stroke-width="22"/>
+    </g>
+    <g transform="translate(18 160) rotate(5)">
+      <use href="#v" x="6" y="9" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#v" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#v" stroke="#FFFFFF" stroke-width="34"/>
+      <use href="#v" stroke="#12A8A0" stroke-width="22"/>
+    </g>
+    <g transform="translate(116 150) rotate(-6)">
+      <use href="#o" x="6" y="9" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#o" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#o" stroke="#FFFFFF" stroke-width="34"/>
+      <use href="#o" stroke="#F2B33D" stroke-width="22"/>
+    </g>
+    <g transform="translate(218 166) rotate(3)">
+      <use href="#r" x="6" y="9" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#r" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#r" stroke="#FFFFFF" stroke-width="34"/>
+      <use href="#r" stroke="#FF6B57" stroke-width="22"/>
+    </g>
+    <g transform="translate(318 154) rotate(-5)">
+      <use href="#a" x="6" y="9" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#a" stroke="#1F2A2E" stroke-width="42"/>
+      <use href="#a" stroke="#FFFFFF" stroke-width="34"/>
+      <use href="#a" stroke="#12A8A0" stroke-width="22"/>
+    </g>
+  </g>
+</svg>
