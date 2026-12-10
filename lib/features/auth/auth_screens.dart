@@ -309,6 +309,7 @@ class _VerifyState extends ConsumerState<VerifyEmailScreen> with _Submit {
   Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
     return _AuthPage(
+      backTo: '/',
       title: 'Cek emailmu',
       notice: session is SignedIn ? 'Kode dikirim ke ${session.user.email}.' : null,
       formKey: formKey,

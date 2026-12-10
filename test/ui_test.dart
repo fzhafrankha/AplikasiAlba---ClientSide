@@ -43,6 +43,16 @@ Future<void> tap(WidgetTester tester, Finder finder) async {
 Finder button(String label) => find.widgetWithText(FilledButton, label);
 
 void main() {
+  testWidgets('system back from email verification goes home', (tester) async {
+    final (c, _) = await pumpApp(tester, stored: tokens('a'), verified: false);
+    c.read(routerProvider).go('/verify-email');
+    await tester.pumpAndSettle();
+    expect(button('Verifikasi'), findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(button('Verifikasi'), findsNothing);
+  });
+
   testWidgets('system back from register and forgot password returns to login', (tester) async {
     await pumpApp(tester);
     for (final link in ['Belum punya akun? Daftar', 'Lupa kata sandi?']) {
